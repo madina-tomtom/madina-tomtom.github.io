@@ -173,11 +173,81 @@
               '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন/WhatsApp করে বিস্তারিত জানাবে। নিশ্চিত হওয়ার পর বিকাশে টাকা দিলেই বিজ্ঞাপন চালু হবে।</p>');
           };
         };
+
+        var driverCardHtml=function(d){
+          var ph=String(d.phone||'').replace(/\D/g,'');
+          var wa=ph.indexOf('88')===0?ph:'88'+ph;
+          return '<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
+            +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
+            +'<p style="margin:6px 0">'+esc2(d.message)+'</p>'
+            +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">কল করুন</a>'
+            +'<a target="_blank" href="https://wa.me/'+wa+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp</a></div>';
+        };
+        var openDriverFinder=function(){
+          var opts='<option value="">সব স্ট্যান্ড</option>'+standNames().map(function(n){
+            return '<option value="'+esc2(n)+'">'+esc2(n)+'</option>';
+          }).join('');
+          var ov=modal('চালক খুঁজুন স্ট্যান্ড অনুযায়ী',
+            '<label>স্ট্যান্ড বাছুন</label><select id="dfStand" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px;background:#fff;color:#10233f">'+opts+'</select>'
+            +'<div id="dfList"><p>লোড হচ্ছে…</p></div>');
+          var all=null;
+          var render=function(){
+            var box=ov.querySelector('#dfList');
+            if(all===null){box.innerHTML='<p>লোড হচ্ছে…</p>';return}
+            var stand=ov.querySelector('#dfStand').value;
+            var list=all.filter(function(d){return !stand||String(d.message||'').indexOf(stand)>=0});
+            box.innerHTML=list.length?list.map(driverCardHtml).join('')
+              :(stand?'<p>এই স্ট্যান্ডে এখনো কোনো অনুমোদিত চালক নেই।</p>':'<p>এখনো কোনো অনুমোদিত চালক নেই।</p>');
+          };
+          ov.querySelector('#dfStand').onchange=render;
+          db.collection('content').get().then(function(snap){
+            all=[];
+            snap.forEach(function(doc){
+              if(doc.id.indexOf('driver_')!==0)return;
+              var d=doc.data(); if(d.name&&d.phone)all.push(d);
+            });
+            render();
+          }).catch(function(){ov.querySelector('#dfList').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
+        };
+        var openFareList=function(){
+          var bands=[['খুব কাছের যাত্রা','০–১ কিমি',50],['কাছের যাত্রা','১–২ কিমি',100],
+            ['মাঝারি যাত্রা','২–৩ কিমি',150],['একটু দূরের যাত্রা','৩–৫ কিমি',200],['দূরের যাত্রা','৫ কিমির বেশি',300]];
+          // ওয়েবসাইটে বসানো ১০টি বিশেষ রুটের ভাড়া (index.html-এর fares তথ্য থেকে)
+          var routes=[['হাজীগঞ্জ','গঙ্গাজল',50,400],['ইউপি বাজার','কালীগঞ্জ',10,50],
+            ['সোনাসার স্টেশন','কালীগঞ্জ',20,200],['হাজীগঞ্জ','কালীগঞ্জ',20,200],
+            ['আটগ্রাম','ইউপি বাজার',30,300],['রতনগঞ্জ','আটগ্রাম স্টেশন',20,300],
+            ['চৌধুরী','আটগ্রাম স্টেশন',15,150],['চৌধুরী','সোনাসার স্টেশন',30,300],
+            ['বাবুর','সোনাসার স্টেশন',25,250],['বাবুর','হাজীগঞ্জ',35,400]];
+          var bn=function(n){return String(n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]})};
+          var row=function(search,html){
+            return '<div class="mtFareRow" data-search="'+esc2(search)+'" style="border:1px solid #e6ebf5;border-radius:14px;padding:12px 14px;margin:8px 0">'+html+'</div>';
+          };
+          var h='<input id="flSearch" placeholder="রুট বা স্ট্যান্ড খুঁজুন, যেমন: কালীগঞ্জ" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px">'
+            +'<strong style="font-size:17px">দূরত্ব অনুযায়ী রিজার্ভ ভাড়া</strong>';
+          bands.forEach(function(b){
+            h+=row(b[0]+' '+b[1],'<strong>'+b[0]+'</strong> ('+b[1]+')<br>রিজার্ভ ভাড়া: <strong>৳'+bn(b[2])+'</strong>');
+          });
+          h+='<strong style="font-size:17px;display:block;margin-top:16px">বিশেষ রুটের ভাড়া</strong>';
+          routes.forEach(function(r){
+            h+=row(r[0]+' '+r[1],'<strong>'+r[0]+' – '+r[1]+'</strong><br>জনপ্রতি: <strong>৳'+bn(r[2])+'</strong> · রিজার্ভ: <strong>৳'+bn(r[3])+'</strong>');
+          });
+          h+='<p id="flEmpty" style="display:none">এই নামে কোনো রুট পাওয়া যায়নি।</p>';
+          var ov=modal('ভাড়ার তালিকা',h);
+          ov.querySelector('#flSearch').oninput=function(){
+            var q=this.value.trim(); var shown=0;
+            ov.querySelectorAll('.mtFareRow').forEach(function(el){
+              var ok=!q||el.getAttribute('data-search').indexOf(q)>=0;
+              el.style.display=ok?'':'none'; if(ok)shown++;
+            });
+            ov.querySelector('#flEmpty').style.display=shown?'none':'';
+          };
+        };
         var menuBtn=document.createElement('button');
         menuBtn.textContent='☰ মেনু';
         menuBtn.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99999;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
         menuBtn.onclick=function(){
-          var items=[['🚕 রাইড বুকিং','#c62828',openBooking],['👨‍✈️ অনুমোদিত চালক','#10233f',openDrivers],
+          var items=[['🚕 রাইড বুকিং','#c62828',openBooking],['🔍 চালক খুঁজুন স্ট্যান্ড অনুযায়ী','#1b7a3d',openDriverFinder],
+            ['💰 ভাড়ার তালিকা','#c62828',openFareList],['👨‍✈️ অনুমোদিত চালক','#10233f',openDrivers],
             ['⭐ প্রিমিয়াম চালক','#f5b301',openPremium],['📢 বিজ্ঞাপন দিন','#6a1b9a',openAd],
             ['🔎 আবেদনের অবস্থা দেখুন','#1b7a3d',openStatus]];
           var ov=modal('মেনু',items.map(function(it,i){
@@ -217,6 +287,25 @@
         }
         incomeSec.querySelector('#mtPremiumCard').onclick=openPremium;
         incomeSec.querySelector('#mtAdCard').onclick=openAd;
+        // সবার চোখে পড়া চালক খোঁজা ও ভাড়ার তালিকা কার্ড: আয়ের কার্ডের নিচে
+        if(!document.getElementById('mtFindFare')){
+          var ffSec=document.createElement('section');
+          ffSec.id='mtFindFare';
+          ffSec.setAttribute('aria-label','চালক খুঁজুন ও ভাড়ার তালিকা');
+          ffSec.style.cssText='display:flex;gap:10px;max-width:980px;margin:0 auto 16px;padding:0 16px;box-sizing:border-box;font-family:sans-serif';
+          ffSec.innerHTML=
+            '<div style="flex:1;background:#e8f5e9;border:2px solid #1b7a3d;border-radius:16px;padding:16px;text-align:center">'
+            +'<div style="font-size:19px;font-weight:900;color:#10233f">🔍 চালক খুঁজুন</div>'
+            +'<p style="margin:8px 0;font-size:15px;color:#10233f">স্ট্যান্ড অনুযায়ী<br>অনুমোদিত চালক</p>'
+            +'<button id="mtDriverFinderCard" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">চালক দেখুন</button></div>'
+            +'<div style="flex:1;background:#fff3e0;border:2px solid #c62828;border-radius:16px;padding:16px;text-align:center">'
+            +'<div style="font-size:19px;font-weight:900;color:#10233f">💰 ভাড়ার তালিকা</div>'
+            +'<p style="margin:8px 0;font-size:15px;color:#10233f">রুট খুঁজে<br>ভাড়া দেখুন</p>'
+            +'<button id="mtFareListCard" style="width:100%;background:#c62828;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">ভাড়া দেখুন</button></div>';
+          incomeSec.parentNode.insertBefore(ffSec,incomeSec.nextSibling);
+          ffSec.querySelector('#mtDriverFinderCard').onclick=openDriverFinder;
+          ffSec.querySelector('#mtFareListCard').onclick=openFareList;
+        }
         var so=document.getElementById('sendOtp');
         if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
         var drv=document.getElementById('submitDriverReg');
