@@ -17,7 +17,7 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 input,select{width:100%;padding:12px;border:1px solid #c9d4e8;border-radius:10px;font:inherit;font-size:16px}
 button{background:#0b2a5b;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
 button.gold{background:#f5b301;color:#10233f}button.ghost{background:#eef2fa;color:#0b2a5b}
-button.danger{background:#c62828}button.small{padding:7px 12px;margin:0;font-size:14px}
+button.danger{background:#c62828}button.approve{background:#1b7a3d}button.reject{background:#eef2fa;color:#c62828}button.small{padding:7px 12px;margin:0;font-size:14px}
 .msg{margin-top:12px;font-weight:600}.err{color:#c62828}.ok{color:#1b7a3d}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .badge{display:inline-block;background:#eef2fa;color:#0b2a5b;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
@@ -142,14 +142,24 @@ function loadList(){
     snap.forEach(function(doc){
       var d=doc.data();
       var when=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleString('bn-BD'):'';
+      var st=d.status==='approved'?'অনুমোদিত':(d.status==='rejected'?'বাতিল':'অনুমোদনের অপেক্ষায়');
       html+='<div class="sub-item"><div class="row"><strong>'+esc(d.name||'নাম নেই')+'</strong><span class="badge">'+esc(d.type||'যোগাযোগ')+'</span></div>'
+        +'<p class="meta">অবস্থা: <strong>'+st+'</strong></p>'
         +(d.phone?'<p>মোবাইল: <a href="tel:'+esc(d.phone)+'">'+esc(d.phone)+'</a> · <a target="_blank" href="https://wa.me/'+esc(String(d.phone).replace(/\D/g,''))+'">WhatsApp</a></p>':'')
         +(d.package?'<p>প্যাকেজ: '+esc(d.package)+'</p>':'')
         +(d.message?'<p>'+esc(d.message)+'</p>':'')
         +'<p class="meta">'+esc(when)+'</p>'
-        +'<button class="danger small" data-del="'+doc.id+'">মুছে ফেলুন</button></div>';
+        +'<div class="row" style="justify-content:flex-start"><button class="approve small" data-status="approved" data-id="'+doc.id+'">অনুমোদন করুন</button>'
+        +'<button class="reject small" data-status="rejected" data-id="'+doc.id+'">বাতিল করুন</button>'
+        +'<button class="danger small" data-del="'+doc.id+'">মুছে ফেলুন</button></div></div>';
     });
     $('list').innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-status]'),function(btn){
+      btn.onclick=function(){
+        db.collection('submissions').doc(btn.getAttribute('data-id')).update({status:btn.getAttribute('data-status')})
+          .then(loadList).catch(function(e){setMsg('panelMsg','হয়নি: '+e.message,false)});
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(btn){
       btn.onclick=function(){
         if(!confirm('এই আবেদনটি মুছে ফেলবেন?'))return;
