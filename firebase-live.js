@@ -17,10 +17,7 @@
           db.collection('submissions').add({type:type,name:name,phone:phone,message:message,
             createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){alert('আবেদন জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')});
         };
-        var sb=document.createElement('button');
-        sb.textContent='আবেদনের অবস্থা দেখুন';
-        sb.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99999;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)';
-        sb.onclick=function(){
+        var openStatus=function(){
           var ph=prompt('আবেদনে দেওয়া মোবাইল নম্বরটি লিখুন');if(!ph)return;
           ph=String(ph).replace(/\D/g,'');
           db.collection('content').doc('status_'+ph).get().then(function(doc){
@@ -29,7 +26,6 @@
             alert(d.status==='approved'?'অভিনন্দন! আপনার আবেদন অনুমোদিত হয়েছে।':(d.status==='rejected'?'দুঃখিত, আপনার আবেদন বাতিল করা হয়েছে।':'আপনার আবেদন এখনো অনুমোদনের অপেক্ষায় আছে।'));
           }).catch(function(){alert('এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।')});
         };
-        document.body.appendChild(sb);
 
         var esc2=function(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
         var modal=function(title,bodyHtml){
@@ -44,12 +40,7 @@
           ov.onclick=function(e){if(e.target===ov)ov.remove()};
           return ov;
         };
-        var mkBtn=function(text,bottom,bg,fn){
-          var b=document.createElement('button');b.textContent=text;
-          b.style.cssText='position:fixed;left:14px;bottom:'+bottom+'px;z-index:99999;background:'+bg+';color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)';
-          b.onclick=fn;document.body.appendChild(b);return b;
-        };
-        mkBtn('অনুমোদিত চালক',66,'#10233f',function(){
+        var openDrivers=function(){
           var ov=modal('অনুমোদিত চালক','<p>লোড হচ্ছে…</p>');
           db.collection('content').get().then(function(snap){
             var h='';
@@ -64,8 +55,8 @@
             });
             ov.querySelector('#mtBody').innerHTML=h||'<p>এখনো কোনো অনুমোদিত চালক নেই।</p>';
           }).catch(function(){ov.querySelector('#mtBody').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
-        });
-        mkBtn('রাইড বুকিং',118,'#c62828',function(){
+        };
+        var openBooking=function(){
           var inp='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px"';
           var ov=modal('রাইড বুকিং',
             '<label>আপনার নাম</label><input id="rbName" '+inp+'>'
@@ -83,7 +74,67 @@
               .then(function(){ov.querySelector('#mtBody').innerHTML='<p style="font-size:17px"><strong>বুকিং পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন দেখে আপনার মোবাইলে যোগাযোগ করবে।</p>'})
               .catch(function(){alert('পাঠানো হয়নি, আবার চেষ্টা করুন।')});
           };
-        });
+        };
+        var inpS='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px"';
+        var sendForm=function(ov,type,name,phone,message,okHtml){
+          db.collection('submissions').add({type:type,name:name,phone:phone,message:message,
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+            .then(function(){ov.querySelector('#mtBody').innerHTML=okHtml})
+            .catch(function(){alert('পাঠানো হয়নি, আবার চেষ্টা করুন।')});
+        };
+        var openPremium=function(){
+          var ov=modal('প্রিমিয়াম চালক',
+            '<p>সাধারণ চালক হিসেবে তালিকায় থাকা <strong>সম্পূর্ণ ফ্রি</strong>। প্রিমিয়াম নিলে যাত্রীরা আপনাকে আগে দেখবে:</p>'
+            +'<p>⭐ <strong>৳২০০/মাস</strong> — চালক তালিকার উপরে থাকবেন<br>'
+            +'👑 <strong>৳৩০০/মাস</strong> — সবার উপরে + বিশেষ চিহ্ন<br>'
+            +'🎁 <strong>প্রথম মাস ফ্রি</strong> (পরীক্ষামূলক)</p>'
+            +'<label>আপনার নাম</label><input id="pmName" '+inpS+'>'
+            +'<label>মোবাইল নম্বর</label><input id="pmMobile" type="tel" '+inpS+'>'
+            +'<label>আপনার স্ট্যান্ড</label><input id="pmStand" '+inpS+' placeholder="যেমন: কালিগঞ্জ বাজার">'
+            +'<label>কোন প্যাকেজ</label><select id="pmPack" '+inpS+'>'
+            +'<option>৳২০০/মাস — তালিকার উপরে</option>'
+            +'<option>৳৩০০/মাস — সবার উপরে + বিশেষ চিহ্ন</option></select>'
+            +'<button id="pmSend" style="width:100%;background:#f5b301;color:#10233f;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px">আবেদন পাঠান</button>');
+          ov.querySelector('#pmSend').onclick=function(){
+            var g=function(id){return ov.querySelector('#'+id).value.trim()};
+            if(!g('pmName')||!g('pmMobile')){alert('নাম আর মোবাইল নম্বর লিখুন।');return}
+            sendForm(ov,'প্রিমিয়াম চালক আবেদন',g('pmName'),g('pmMobile'),
+              'স্ট্যান্ড: '+g('pmStand')+' | প্যাকেজ: '+g('pmPack'),
+              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন/WhatsApp করে নিশ্চিত করবে। প্রথম মাস ফ্রি, তারপর বিকাশে টাকা দিলেই প্রিমিয়াম চালু হবে।</p>');
+          };
+        };
+        var openAd=function(){
+          var ov=modal('বিজ্ঞাপন দিন',
+            '<p>আপনার দোকান/প্রতিষ্ঠানের বিজ্ঞাপন মাদিনা টমটম ওয়েবসাইট ও অ্যাপে দেখান।</p>'
+            +'<p>💰 <strong>উপজেলা প্রতি মাসে ৳২,০০০ থেকে</strong></p>'
+            +'<label>প্রতিষ্ঠানের নাম</label><input id="adName" '+inpS+'>'
+            +'<label>মোবাইল নম্বর</label><input id="adMobile" type="tel" '+inpS+'>'
+            +'<label>উপজেলা</label><input id="adUpazila" '+inpS+' placeholder="যেমন: জকিগঞ্জ">'
+            +'<label>কীসের বিজ্ঞাপন দিতে চান</label><textarea id="adWhat" rows="3" '+inpS+'></textarea>'
+            +'<button id="adSend" style="width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px">আবেদন পাঠান</button>');
+          ov.querySelector('#adSend').onclick=function(){
+            var g=function(id){return ov.querySelector('#'+id).value.trim()};
+            if(!g('adName')||!g('adMobile')){alert('প্রতিষ্ঠানের নাম আর মোবাইল নম্বর লিখুন।');return}
+            sendForm(ov,'বিজ্ঞাপন আবেদন',g('adName'),g('adMobile'),
+              'উপজেলা: '+g('adUpazila')+' | বিজ্ঞাপন: '+g('adWhat'),
+              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন/WhatsApp করে বিস্তারিত জানাবে। নিশ্চিত হওয়ার পর বিকাশে টাকা দিলেই বিজ্ঞাপন চালু হবে।</p>');
+          };
+        };
+        var menuBtn=document.createElement('button');
+        menuBtn.textContent='☰ মেনু';
+        menuBtn.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99999;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+        menuBtn.onclick=function(){
+          var items=[['🚕 রাইড বুকিং','#c62828',openBooking],['👨‍✈️ অনুমোদিত চালক','#10233f',openDrivers],
+            ['⭐ প্রিমিয়াম চালক','#f5b301',openPremium],['📢 বিজ্ঞাপন দিন','#6a1b9a',openAd],
+            ['🔎 আবেদনের অবস্থা দেখুন','#1b7a3d',openStatus]];
+          var ov=modal('মেনু',items.map(function(it,i){
+            return '<button data-mi="'+i+'" style="width:100%;background:'+it[1]+';color:'+(it[1]==='#f5b301'?'#10233f':'#fff')+';border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;margin:6px 0">'+it[0]+'</button>';
+          }).join(''));
+          ov.querySelectorAll('[data-mi]').forEach(function(b){
+            b.onclick=function(){ov.remove();items[Number(b.getAttribute('data-mi'))][2]()};
+          });
+        };
+        document.body.appendChild(menuBtn);
         var so=document.getElementById('sendOtp');
         if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
         var drv=document.getElementById('submitDriverReg');
