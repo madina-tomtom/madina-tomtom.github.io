@@ -350,20 +350,14 @@ details.fold[open]>summary:after{content:"⌃"}
             <button class="danger" id="cancelSearch" type="button">বাতিল করুন</button>
           </section>
 
-          <section id="passengerDriver" class="screen card" hidden>
-            <span class="tag green">চালক পাওয়া গেছে — নমুনা</span>
-            <h3>নমুনা চালক <span style="color:#b97b00;font-size:1.05rem">★ ৪.৮ (নমুনা)</span></h3>
-            <p class="sub">সবুজ টমটম • নমুনা গাড়ি</p>
+          <section id="passengerDriver" class="screen card center" hidden>
+            <h3>এখনো কোনো অনুমোদিত চালক নেই</h3>
+            <p class="sub">চালক হিসেবে আবেদন করুন। অনুমোদিত চালক এলে এখানে দেখা যাবে।</p>
             <ul class="meta-list">
               <li><span>যাত্রা</span><strong id="driverRoute">—</strong></li>
               <li><span>ভাড়া (নগদ)</span><strong id="driverFare">ভাড়া বসানো হয়নি</strong></li>
             </ul>
-            <div class="contact-grid">
-              <button class="secondary" id="demoCall" type="button">কল করুন</button>
-              <button class="whatsapp" id="demoWhatsapp" type="button">WhatsApp</button>
-            </div>
-            <button class="primary" id="startRide" type="button">চালক এসেছেন — রাইড শুরু করুন</button>
-            <button class="danger" id="cancelRide" type="button">রাইড বাতিল করুন</button>
+            <button class="secondary" id="cancelRide" type="button">ফিরে যান</button>
           </section>
 
           <section id="passengerRiding" class="screen card" hidden>
@@ -373,7 +367,7 @@ details.fold[open]>summary:after{content:"⌃"}
             <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="rideProgress"></div></div>
             <div class="progress-text"><span id="rideProgressText">যাত্রা শুরু হয়েছে</span></div>
             <ul class="meta-list">
-              <li><span>চালক</span><strong>নমুনা চালক ★ ৪.৮</strong></li>
+              <li><span>চালক</span><strong>অনুমোদিত চালক পেলে জানানো হবে</strong></li>
               <li><span>পৌঁছে ভাড়া দেবেন</span><strong id="ridingFare">ভাড়া বসানো হয়নি</strong></li>
             </ul>
             <button class="primary" id="finishRide" type="button">গন্তব্যে পৌঁছেছি — রাইড শেষ করুন</button>
@@ -537,9 +531,9 @@ details.fold[open]>summary:after{content:"⌃"}
           <p class="sub">নিচের সব হিসাব <strong>নমুনা</strong>। আসল তথ্য এখানে নেই, কোথাও পাঠানোও হবে না।</p>
           <div class="fare-grid">
             <div class="fact"><span>মোট যাত্রী (নমুনা)</span><strong>১,২৪০ জন</strong></div>
-            <div class="fact"><span>মোট চালক (নমুনা)</span><strong>১৮৬ জন</strong></div>
+            <div class="fact"><span>মোট চালক</span><strong>এখনো নেই</strong></div>
             <div class="fact"><span>আজকের রাইড (নমুনা)</span><strong>৯৪টি</strong></div>
-            <div class="fact"><span>অনুমোদনের অপেক্ষায়</span><strong id="pendingCount">৩টি আবেদন</strong></div>
+            <div class="fact"><span>অনুমোদনের অপেক্ষায়</span><strong id="pendingCount">০টি আবেদন</strong></div>
             <div class="fact"><span>আজকের মোট ভাড়া (নমুনা)</span><strong>৳৬,৫৮০</strong></div>
             <div class="fact main"><span>আজকের কমিশন (নমুনা)</span><strong>৳৬৫৮</strong></div>
           </div>
@@ -559,7 +553,7 @@ details.fold[open]>summary:after{content:"⌃"}
           <div class="fold-body">
             <h4 style="margin:4px 0 6px">যাত্রী (নমুনা)</h4>
             <div id="passengerList"></div>
-            <h4 style="margin:16px 0 6px">চালক (নমুনা)</h4>
+            <h4 style="margin:16px 0 6px">চালক</h4>
             <div id="driverList"></div>
           </div>
         </details>
@@ -587,7 +581,7 @@ details.fold[open]>summary:after{content:"⌃"}
           <summary>প্রিমিয়াম ও বিজ্ঞাপনের হিসাব</summary>
           <div class="fold-body">
             <div class="money-rows">
-              <div><span>প্রিমিয়াম চালক (নমুনা)</span><strong>২৪ জন</strong></div>
+              <div><span>প্রিমিয়াম চালক</span><strong>০ জন</strong></div>
               <div><span>প্রিমিয়াম থেকে আয় (নমুনা)</span><strong>৳৬,০০০ / মাস</strong></div>
               <div><span>চলমান বিজ্ঞাপন (নমুনা)</span><strong>৭টি</strong></div>
               <div><span>বিজ্ঞাপন থেকে আয় (নমুনা)</span><strong>৳১৪,০০০ / মাস</strong></div>
@@ -938,20 +932,12 @@ $("callTomtom").addEventListener("click",function(){
     $("driverRoute").textContent=routeText(c);
     $("driverFare").textContent=fareText(c.total);
     showPassenger("passengerDriver",2);
-    toast("কাছের নমুনা চালক পাওয়া গেছে।");
+    toast("এখনো কোনো অনুমোদিত চালক নেই।");
   },1900);
 });
 $("cancelSearch").addEventListener("click",function(){clearTimeout(state.searchTimer);showPassenger("passengerPlan",1);toast("টমটম ডাকা বাতিল করা হয়েছে।");});
-$("demoCall").addEventListener("click",function(){toast("কল করা হচ্ছে…");});
-$("demoWhatsapp").addEventListener("click",function(){toast("কল করা হচ্ছে…");});
 $("cancelRide").addEventListener("click",function(){showPassenger("passengerPlan",1);toast("রাইড বাতিল করা হয়েছে।");});
-$("startRide").addEventListener("click",function(){
-  var c=state.current||passengerCalc();
-  $("ridingRoute").textContent=routeText(c);
-  $("ridingFare").textContent=c.total===null?"ভাড়া বসানো হয়নি":money(c.total)+" নগদ";
-  showPassenger("passengerRiding",3);
-  clearInterval(state.rideTimer);state.rideTimer=startProgress("rideProgress","rideProgressText");
-});
+
 $("finishRide").addEventListener("click",function(){
   clearInterval(state.rideTimer);$("rideProgress").style.width="100%";
   var c=state.current||passengerCalc();
@@ -1071,11 +1057,7 @@ $("editDriverReg").addEventListener("click",function(){$("driverPending").hidden
 $("gotoAdminFromDriver").addEventListener("click",function(){switchMode("admin");});
 
 /* ---------- অ্যাডমিন ---------- */
-var applications=[
- {name:"নমুনা আবেদনকারী ১",mobile:"01XXX-XXXXXX",union:"১নং বারহাল",stand:"শাহগলী বাজার — ১নং বারহাল",vehicle:"টমটম • সবুজ • আসন ৪ জন",docs:"পরিচয়পত্র: আছে • লাইসেন্স: আছে",status:"pending",sample:true},
- {name:"নমুনা আবেদনকারী ২",mobile:"01XXX-XXXXXX",union:"৩নং কাজলশার",stand:"আটগ্রাম বাজার — ৩নং কাজলশার",vehicle:"টমটম • হলুদ • আসন ৫ জন",docs:"পরিচয়পত্র: আছে • লাইসেন্স: নেই",status:"pending",sample:true},
- {name:"নমুনা আবেদনকারী ৩",mobile:"01XXX-XXXXXX",union:"৯নং মানিকপুর",stand:"কালীগঞ্জ বাজার — ৯নং মানিকপুর",vehicle:"টমটম • সবুজ • আসন ৪ জন",docs:"পরিচয়পত্র: আছে • লাইসেন্স: আছে",status:"pending",sample:true}
-];
+var applications=[];
 function statusPill(st){
   if(st==="approved")return '<span class="status-pill ok">অনুমোদিত</span>';
   if(st==="rejected")return '<span class="status-pill no">বাতিল করা হয়েছে</span>';
@@ -1084,6 +1066,7 @@ function statusPill(st){
 function renderApplications(){
   var pending=applications.filter(function(a){return a.status==="pending";}).length;
   $("pendingCount").textContent=bn(pending)+"টি আবেদন";
+  if(!applications.length){$("applicationsList").innerHTML='<div class="list-item"><strong>এখনো কোনো চালকের আবেদন নেই।</strong><span>চালক হিসেবে আবেদন করলে এখানে আসবে।</span></div>';return;}
   $("applicationsList").innerHTML=applications.map(function(a,i){
     return '<div class="list-item"><strong>'+esc(a.name)+(a.sample?" (নমুনা)":"")+'</strong>'+
       '<span>মোবাইল: '+esc(a.mobile)+' • '+esc(a.union)+'</span>'+
@@ -1109,11 +1092,9 @@ var samplePassengers=[
  ["নমুনা যাত্রী ১","৫নং জকিগঞ্জ • ১২টি রাইড"],
  ["নমুনা যাত্রী ২","২নং বীরশ্রী • ৭টি রাইড"],
  ["নমুনা যাত্রী ৩","৭নং বারঠাকুরী • ৪টি রাইড"]];
-var sampleDrivers=[
- ["নমুনা চালক ১","থানাবাজার — ৫নং জকিগঞ্জ • ★ ৪.৮ • প্রিমিয়াম"],
- ["নমুনা চালক ২","শাহগলী বাজার — ১নং বারহাল • ★ ৪.৭"],
- ["নমুনা চালক ৩","কালীগঞ্জ বাজার — ৯নং মানিকপুর • ★ ৪.৯"]];
+var sampleDrivers=[];
 function renderSimpleList(id,rows){
+  if(!rows.length){$(id).innerHTML='<div class="list-item"><strong>এখনো কোনো অনুমোদিত চালক নেই।</strong><span>চালক হিসেবে আবেদন করুন।</span></div>';return;}
   $(id).innerHTML=rows.map(function(r){
     return '<div class="list-item"><strong>'+esc(r[0])+'</strong><span>'+esc(r[1])+'</span></div>';
   }).join("");
