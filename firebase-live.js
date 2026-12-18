@@ -201,6 +201,17 @@
         var mainEl=document.querySelector('main.stage')||document.querySelector('main');
         if(mainEl&&mainEl.parentNode) mainEl.parentNode.insertBefore(incomeSec,mainEl);
         else document.body.insertBefore(incomeSec,document.body.firstChild);
+        // নোটিশ কার্ড: আয়ের কার্ডের উপরে, সবার চোখে পড়বে
+        if(!document.getElementById('mtNotice')){
+          var notice=document.createElement('section');
+          notice.id='mtNotice';
+          notice.setAttribute('aria-label','নোটিশ');
+          notice.style.cssText='max-width:980px;margin:16px auto 0;padding:0 16px;box-sizing:border-box;font-family:sans-serif';
+          notice.innerHTML='<div style="background:#e8f5e9;border:2px solid #2e7d32;border-radius:16px;padding:16px">'
+            +'<div style="font-size:19px;font-weight:900;color:#1b5e20">📢 নোটিশ</div>'
+            +'<p style="margin:8px 0 0;font-size:16px;line-height:1.6;color:#10233f">সম্মানিত মাননীয় চালক সাহেবদের জানানো যাচ্ছে যে, চেংগের বাজার–সোনাসার ভাড়া ৫ টাকা এবং চেংগের বাজার–কালিগঞ্জ ভাড়া ১০ টাকা নিবেন।</p></div>';
+          incomeSec.parentNode.insertBefore(notice,incomeSec);
+        }
         incomeSec.querySelector('#mtPremiumCard').onclick=openPremium;
         incomeSec.querySelector('#mtAdCard').onclick=openAd;
         var so=document.getElementById('sendOtp');
