@@ -19,10 +19,13 @@
         };
         var so=document.getElementById('sendOtp');
         if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
-        document.querySelectorAll('button').forEach(function(b){
-          if(b.textContent.indexOf('চালক হিসেবে আবেদন')>-1||b.id==='drvSubmit'){
-            b.addEventListener('click',function(){save('চালক রেজিস্ট্রেশন',v('drvName'),v('drvMobile'),'স্ট্যান্ড: '+(document.getElementById('drvStand')?document.getElementById('drvStand').selectedOptions[0].text:''));});
-          }
+        var drv=document.getElementById('submitDriverReg');
+        if(drv) drv.addEventListener('click',function(){
+          var stand=document.getElementById('drvStand');
+          var msg='স্ট্যান্ড: '+(stand&&stand.selectedOptions[0]?stand.selectedOptions[0].text:'')
+            +' | গাড়ি: '+v('drvVehicle')+' | রঙ: '+v('drvColor')+' | আসন: '+v('drvSeats')
+            +' | পরিচয়পত্র: '+v('drvNid')+' | লাইসেন্স: '+v('drvLicense');
+          save('চালক রেজিস্ট্রেশন',v('drvName'),v('drvMobile'),msg);
         });
       }catch(e){}
     });
