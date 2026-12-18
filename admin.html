@@ -55,6 +55,12 @@ a{color:#0b2a5b;font-weight:700}
       </div>
     </div>
     <p class="meta" id="who"></p>
+    <div class="row" id="filterBtns" style="justify-content:flex-start">
+      <button class="gold small" data-filter="pending">অপেক্ষায়</button>
+      <button class="ghost small" data-filter="approved">অনুমোদিত</button>
+      <button class="ghost small" data-filter="rejected">বাতিল</button>
+      <button class="ghost small" data-filter="all">সব</button>
+    </div>
     <div id="list"><p class="meta">লোড হচ্ছে…</p></div>
     <div class="msg" id="panelMsg"></div>
   </section>
@@ -132,15 +138,24 @@ auth.onAuthStateChanged(function(user){
   if(admin){$('who').textContent='লগইন: '+user.email;loadList()}
   else if(user){setMsg('loginMsg','এই ইমেইল অ্যাডমিন নয়।',false);auth.signOut()}
 });
+var currentFilter='pending';
+Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'),function(btn){
+  btn.onclick=function(){currentFilter=btn.getAttribute('data-filter');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'),function(b){b.className=(b===btn?'gold':'ghost')+' small'});
+    loadList();};
+});
 function loadList(){
   $('list').innerHTML='<p class="meta">লোড হচ্ছে…</p>';
   db.collection('submissions').orderBy('createdAt','desc').limit(200).get()
   .then(function(snap){
-    $('countBadge').textContent=bn(snap.size);
+    var shown=0;
     if(snap.empty){$('list').innerHTML='<p class="meta">এখনো কোনো আবেদন আসেনি।</p>';return}
     var html='';
     snap.forEach(function(doc){
       var d=doc.data();
+      var dst=d.status||'pending';
+      if(currentFilter!=='all'&&dst!==currentFilter)return;
+      shown++;
       var when=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleString('bn-BD'):'';
       var st=d.status==='approved'?'অনুমোদিত':(d.status==='rejected'?'বাতিল':'অনুমোদনের অপেক্ষায়');
       html+='<div class="sub-item"><div class="row"><strong>'+esc(d.name||'নাম নেই')+'</strong><span class="badge">'+esc(d.type||'যোগাযোগ')+'</span></div>'
@@ -153,7 +168,8 @@ function loadList(){
         +'<button class="reject small" data-status="rejected" data-phone="'+esc(d.phone||'')+'" data-type="'+esc(d.type||'')+'" data-id="'+doc.id+'">বাতিল করুন</button>'
         +'<button class="danger small" data-del="'+doc.id+'">মুছে ফেলুন</button></div></div>';
     });
-    $('list').innerHTML=html;
+    $('countBadge').textContent=bn(shown);
+    $('list').innerHTML=html||'<p class="meta">এই তালিকায় কোনো আবেদন নেই।</p>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-status]'),function(btn){
       btn.onclick=function(){
         var st=btn.getAttribute('data-status'),ph=String(btn.getAttribute('data-phone')||'').replace(/\D/g,'');
