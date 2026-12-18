@@ -135,6 +135,24 @@
           });
         };
         document.body.appendChild(menuBtn);
+        // সবার চোখে পড়া আয়ের কার্ড: পেজের উপরে, মেনু খুলতে হবে না
+        var incomeSec=document.createElement('section');
+        incomeSec.setAttribute('aria-label','প্রিমিয়াম চালক ও বিজ্ঞাপন');
+        incomeSec.style.cssText='display:flex;gap:10px;max-width:980px;margin:16px auto;padding:0 16px;box-sizing:border-box;font-family:sans-serif';
+        incomeSec.innerHTML=
+          '<div style="flex:1;background:#fff8e1;border:2px solid #f5b301;border-radius:16px;padding:16px;text-align:center">'
+          +'<div style="font-size:19px;font-weight:900;color:#10233f">⭐ প্রিমিয়াম চালক</div>'
+          +'<p style="margin:8px 0;font-size:15px;color:#10233f">মাসে <strong>৳২০০ থেকে</strong><br>প্রথম মাস ফ্রি</p>'
+          +'<button id="mtPremiumCard" style="width:100%;background:#f5b301;color:#10233f;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>'
+          +'<div style="flex:1;background:#f3e5f5;border:2px solid #6a1b9a;border-radius:16px;padding:16px;text-align:center">'
+          +'<div style="font-size:19px;font-weight:900;color:#10233f">📢 বিজ্ঞাপন দিন</div>'
+          +'<p style="margin:8px 0;font-size:15px;color:#10233f">মাসে <strong>৳২,০০০ থেকে</strong><br>আপনার দোকানের প্রচার</p>'
+          +'<button id="mtAdCard" style="width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>';
+        var mainEl=document.querySelector('main.stage')||document.querySelector('main');
+        if(mainEl&&mainEl.parentNode) mainEl.parentNode.insertBefore(incomeSec,mainEl);
+        else document.body.insertBefore(incomeSec,document.body.firstChild);
+        incomeSec.querySelector('#mtPremiumCard').onclick=openPremium;
+        incomeSec.querySelector('#mtAdCard').onclick=openAd;
         var so=document.getElementById('sendOtp');
         if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
         var drv=document.getElementById('submitDriverReg');
