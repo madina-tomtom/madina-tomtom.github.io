@@ -222,7 +222,7 @@ details.fold[open]>summary:after{content:"⌃"}
   <section class="intro" aria-label="পরিচিতি">
     <span class="eyebrow">প্রথমে চালু হচ্ছে: জকিগঞ্জ উপজেলা</span>
     <h1>যাত্রী ডাকবেন,<br>চালক পাবেন।</h1>
-    <p>টমটমে মানুষ <strong>খুব কাছাকাছি এলাকায়</strong> যায়, তাই ভাড়া ঠিক হবে <strong>দূরত্ব অনুযায়ী ধাপে ধাপে</strong>। জকিগঞ্জের ৯টি ইউনিয়নের ২৯টি বাজারই স্ট্যান্ড। আপনার পাঠানো <strong>১০টি বিশেষ রুটের ভাড়া বসানো আছে (১২/১২/২০২৬)</strong>। দূরত্বের ধাপের হার এখনো খালি—সেগুলো বসিয়ে কপি বা ডাউনলোড করে পাঠাতে পারবেন।</p>
+    <p>টমটমে মানুষ <strong>খুব কাছাকাছি এলাকায়</strong> যায়, তাই ভাড়া ঠিক হবে <strong>দূরত্ব অনুযায়ী ধাপে ধাপে</strong>। জকিগঞ্জের ৯টি ইউনিয়নের ২৯টি বাজারই স্ট্যান্ড। আপনার পাঠানো <strong>১০টি বিশেষ রুটের ভাড়া বসানো আছে</strong>। দূরত্বের ধাপের হার এখনো খালি—সেগুলো বসিয়ে কপি বা ডাউনলোড করে পাঠাতে পারবেন।</p>
     <ol class="intro-steps">
       <li><b>১</b><span><strong>যাত্রী:</strong> রেজিস্ট্রেশন করে স্ট্যান্ড থেকে স্ট্যান্ড বেছে টমটম ডাকুন।</span></li>
       <li><b>২</b><span><strong>চালক:</strong> নিজের স্ট্যান্ডসহ রেজিস্ট্রেশন করুন, তারপর রাইড গ্রহণ করুন।</span></li>
@@ -339,7 +339,7 @@ details.fold[open]>summary:after{content:"⌃"}
               <div class="fact main" style="grid-column:1/-1"><span id="totalLabel">মোট ভাড়া</span><strong id="totalOut" class="unset">ভাড়া বসানো হয়নি</strong></div>
             </div>
             <p class="fare-explain" id="fareExplain">দূরত্বের ধাপ অনুযায়ী ভাড়া দেখানো হচ্ছে।</p>
-            <p class="fare-note">ভাড়া নগদে চালককে দিতে হবে। বসানো ১০টি বিশেষ রুটে (১২/১২/২০২৬) ওই ভাড়াই দেখাবে—উল্টো দিকেও। অন্য রুটে ধাপের হার বসালে এখানে সঙ্গে সঙ্গে দেখা যাবে।</p>
+            <p class="fare-note">ভাড়া নগদে চালককে দিতে হবে। বসানো ১০টি বিশেষ রুটে ওই ভাড়াই দেখাবে—উল্টো দিকেও। অন্য রুটে ধাপের হার বসালে এখানে সঙ্গে সঙ্গে দেখা যাবে।</p>
             <button class="primary" id="callTomtom" type="button">টমটম ডাকুন</button>
           </section>
 
@@ -431,7 +431,7 @@ details.fold[open]>summary:after{content:"⌃"}
               <div><span>অ্যাপের কমিশন (১০%, নমুনা হার)</span><strong id="requestCommission">—</strong></div>
               <div class="net"><span>আপনি পাবেন</span><strong id="requestNet">—</strong></div>
             </div>
-            <p class="fare-note">বসানো ১০টি বিশেষ রুটের (১২/১২/২০২৬) ভাড়া এখানেও ব্যবহার হবে। অন্য রুটে ভাড়া আসবে দূরত্বের ধাপ থেকে।</p>
+            <p class="fare-note">বসানো ১০টি বিশেষ রুটের ভাড়া এখানেও ব্যবহার হবে। অন্য রুটে ভাড়া আসবে দূরত্বের ধাপ থেকে।</p>
             <div class="action-grid">
               <button class="danger" id="declineRide" type="button">বাতিল করুন</button>
               <button class="primary" id="acceptRide" type="button">রাইড গ্রহণ করুন</button>
@@ -730,14 +730,14 @@ function updateFare(){
   var same=c.from===c.to;
   $("sameWarning").classList.toggle("show",same);
   $("callTomtom").disabled=same;
-  $("bandLabel").textContent=c.special&&!same?"বসানো ভাড়া — বিশেষ রুট ("+FARE_DATE+")":"আপনার যাত্রা কোন ধাপে পড়ল";
+  $("bandLabel").textContent=c.special&&!same?"বসানো ভাড়া — বিশেষ রুট":"আপনার যাত্রা কোন ধাপে পড়ল";
   $("bandOut").textContent=c.special&&!same?"বিশেষ রুটের ভাড়া":bandLabel(c.band);
   setFact("perPersonOut",same?null:c.per);
   setFact("reserveOut",same?null:c.reserve);
   $("totalLabel").textContent=c.type==="reserve"?"মোট ভাড়া (পুরো রিজার্ভ)":"মোট ভাড়া ("+bn(c.passengers)+" জন)";
   setFact("totalOut",same?null:c.total);
   $("fareExplain").textContent=same?"একই স্ট্যান্ড বেছে নিয়েছেন, তাই ভাড়া দেখানো যাচ্ছে না।":
-    c.special?"এই দুই স্ট্যান্ডের জন্য বসানো বিশেষ ভাড়া ("+FARE_DATE+") দেখানো হচ্ছে—উল্টো দিকেও একই ভাড়া। ধাপের হারের বদলে এটাই প্রযোজ্য।":
+    c.special?"এই দুই স্ট্যান্ডের জন্য বসানো বিশেষ ভাড়া দেখানো হচ্ছে—উল্টো দিকেও একই ভাড়া। ধাপের হারের বদলে এটাই প্রযোজ্য।":
     (c.total===null?"আপনার যাত্রা “"+bands[c.band].name+"” ("+bands[c.band].range+") ধাপে পড়েছে, কিন্তু এই ধাপের হার এখনো বসানো হয়নি। নিচের “ভাড়া বসান” অংশে হার বসালেই এখানে ভাড়া দেখা যাবে।":
     "আপনার যাত্রা “"+bands[c.band].name+"” ("+bands[c.band].range+") ধাপে পড়েছে, তাই ওই ধাপের হার অনুযায়ী ভাড়া দেখানো হচ্ছে।");
 }
@@ -777,7 +777,7 @@ function refreshFareViews(){
       '</div></div>';
   });
   list.forEach(function(f){
-    html+='<div class="entered-item"><div class="grow"><strong>'+(f.seeded?"বসানো ভাড়া ("+FARE_DATE+"): ":"বিশেষ ভাড়া: ")+esc(standLabel(byId[f.from]))+' → '+esc(standLabel(byId[f.to]))+'</strong><br>'+
+    html+='<div class="entered-item"><div class="grow"><strong>'+(f.seeded?"বসানো ভাড়া: ":"বিশেষ ভাড়া: ")+esc(standLabel(byId[f.from]))+' → '+esc(standLabel(byId[f.to]))+'</strong><br>'+
       'জনপ্রতি: '+(f.per===null?"ভাড়া বসানো হয়নি":money(f.per))+' • রিজার্ভ: '+(f.reserve===null?"ভাড়া বসানো হয়নি":money(f.reserve))+
       '</div>'+(f.seeded?"":'<button type="button" data-del="'+fareKey(f.from,f.to)+'">মুছুন</button>')+'</div>';
   });
@@ -794,7 +794,7 @@ function refreshFareViews(){
 }
 function fareListText(){
   var lines=["MADINA TOMTOM — জকিগঞ্জ টমটম ভাড়া (দূরত্বের ধাপ অনুযায়ী)",
-    "তারিখ: "+FARE_DATE,"",
+    "",
     "== দূরত্বের ধাপ অনুযায়ী হার =="];
   bands.forEach(function(b){
     lines.push("- "+b.name+" ("+b.range+"): জনপ্রতি "+
@@ -966,7 +966,7 @@ function currentRequest(){
 }
 function renderRequest(){
   var c=currentRequest();
-  $("requestBand").textContent=c.special?"বসানো বিশেষ ভাড়া ("+FARE_DATE+")":bandLabel(c.band);
+  $("requestBand").textContent=c.special?"বসানো বিশেষ ভাড়া":bandLabel(c.band);
   $("requestFrom").textContent=standLabel(byId[c.from]);
   $("requestTo").textContent=standLabel(byId[c.to]);
   $("requestFare").textContent=fareText(c.total);
