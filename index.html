@@ -1091,7 +1091,7 @@ function renderApplications(){
       '<span>'+esc(a.vehicle)+'</span><span>'+esc(a.docs)+'</span>'+statusPill(a.status)+
       (a.status==="pending"?
         '<div class="mini-actions"><button type="button" class="reject" data-app="'+i+'" data-act="rejected">বাতিল করুন</button>'+
-        '<button type="button" class="approve" data-app="'+i+'" data-act="approved">অনুমোদন দিন</button></div>':
+        '<button type="button" class="approve" data-app="'+i+'" data-act="approved" disabled>অনুমোদনের অপেক্ষায়</button></div>':
         '<div class="mini-actions"><button type="button" data-app="'+i+'" data-act="pending">আবার অপেক্ষায় রাখুন</button></div>')+
       '</div>';
   }).join("");
