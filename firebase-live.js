@@ -15,7 +15,7 @@
         var save=function(type,name,phone,message){
           if(!name&&!phone) return;
           db.collection('submissions').add({type:type,name:name,phone:phone,message:message,
-            createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){alert('আবেদন জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')});
         };
         var sb=document.createElement('button');
         sb.textContent='আবেদনের অবস্থা দেখুন';
