@@ -17,6 +17,19 @@
           db.collection('submissions').add({type:type,name:name,phone:phone,message:message,
             createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
         };
+        var sb=document.createElement('button');
+        sb.textContent='আবেদনের অবস্থা দেখুন';
+        sb.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99999;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+        sb.onclick=function(){
+          var ph=prompt('আবেদনে দেওয়া মোবাইল নম্বরটি লিখুন');if(!ph)return;
+          ph=String(ph).replace(/\D/g,'');
+          db.collection('content').doc('status_'+ph).get().then(function(doc){
+            if(!doc.exists){alert('আপনার আবেদন এখনো অনুমোদনের অপেক্ষায় আছে।');return}
+            var d=doc.data();
+            alert(d.status==='approved'?'অভিনন্দন! আপনার আবেদন অনুমোদিত হয়েছে।':(d.status==='rejected'?'দুঃখিত, আপনার আবেদন বাতিল করা হয়েছে।':'আপনার আবেদন এখনো অনুমোদনের অপেক্ষায় আছে।'));
+          }).catch(function(){alert('এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।')});
+        };
+        document.body.appendChild(sb);
         var so=document.getElementById('sendOtp');
         if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
         var drv=document.getElementById('submitDriverReg');
