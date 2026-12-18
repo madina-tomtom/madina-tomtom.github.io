@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MADINA TOMTOM — অ্যাডমিন প্যানেল</title>
+<title>MADIBA TOMTOM — অ্যাডমিন প্যানেল</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=1">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@ a{color:#0b2a5b;font-weight:700}
 </head>
 <body>
 <header>
-  <div><h1>MADINA TOMTOM — অ্যাডমিন প্যানেল</h1><div class="sub">আস্থার এক নাম, বহু প্রতিষ্ঠান</div></div>
+  <div><h1>MADIBA TOMTOM — অ্যাডমিন প্যানেল</h1><div class="sub">মাদিবা টমটম</div></div>
   <a href="./" style="color:#f5b301">ওয়েবসাইট দেখুন →</a>
 </header>
 <main>
@@ -77,16 +77,26 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
 function setMsg(id,text,ok){var e=$(id);e.textContent=text;e.className='msg '+(ok?'ok':'err')}
+function errBn(e){
+  var c=e&&e.code?e.code:'';
+  if(c==='auth/invalid-credential'||c==='auth/user-not-found'||c==='auth/wrong-password')return 'ইমেইল বা পাসওয়ার্ড মেলেনি। আবার দেখে লিখুন।';
+  if(c==='auth/invalid-email')return 'ঠিক ইমেইল লিখুন।';
+  if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+  if(c==='auth/network-request-failed')return 'ইন্টারনেট পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করুন।';
+  if(c==='permission-denied')return 'এই কাজের অনুমতি নেই। অ্যাডমিন ইমেইল দিয়ে লগইন করুন।';
+  if(c==='unavailable')return 'এখন যোগাযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
+  return 'কাজটি হয়নি। একটু পরে আবার চেষ্টা করুন।';
+}
 $('loginBtn').onclick=function(){
   auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value)
-    .catch(function(e){setMsg('loginMsg','লগইন হয়নি: '+e.message,false)});
+    .catch(function(e){setMsg('loginMsg','লগইন হয়নি। '+errBn(e),false)});
 };
 $('resetBtn').onclick=function(){
   var email=$('email').value.trim()||ADMIN_EMAIL;
   if(email.toLowerCase()!==ADMIN_EMAIL){setMsg('loginMsg','শুধু অ্যাডমিন ইমেইলে পাসওয়ার্ড বদলানোর লিংক পাঠানো যাবে।',false);return}
   auth.sendPasswordResetEmail(email)
     .then(function(){setMsg('loginMsg','পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।',true)})
-    .catch(function(e){setMsg('loginMsg','লিংক পাঠানো হয়নি: '+e.message,false)});
+    .catch(function(e){setMsg('loginMsg','লিংক পাঠানো হয়নি। '+errBn(e),false)});
 };
 $('logoutBtn').onclick=function(){auth.signOut()};
 $('refreshBtn').onclick=loadList;
@@ -94,7 +104,7 @@ auth.onAuthStateChanged(function(user){
   var admin=user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL;
   $('loginCard').style.display=admin?'none':'block';
   $('panelCard').style.display=admin?'block':'none';
-  if(admin){$('who').textContent='লগইন: '+user.email;loadList()}
+  if(admin){$('who').textContent='লগইন করেছেন: '+user.email;loadList()}
   else if(user){setMsg('loginMsg','এই ইমেইল অ্যাডমিন নয়।',false);auth.signOut()}
 });
 var currentFilter='pending';
@@ -119,7 +129,7 @@ function loadList(){
       var st=d.status==='approved'?'অনুমোদিত':(d.status==='rejected'?'বাতিল':'অনুমোদনের অপেক্ষায়');
       html+='<div class="sub-item"><div class="row"><strong>'+esc(d.name||'নাম নেই')+'</strong><span class="badge">'+esc(d.type||'যোগাযোগ')+'</span></div>'
         +'<p class="meta">অবস্থা: <strong>'+st+'</strong></p>'
-        +(d.phone?'<p>মোবাইল: <a href="tel:'+esc(d.phone)+'">'+esc(d.phone)+'</a> · <a target="_blank" href="https://wa.me/'+esc(String(d.phone).replace(/\D/g,''))+'">WhatsApp</a></p>':'')
+        +(d.phone?'<p>মোবাইল: '+esc(d.phone)+' · <a href="tel:'+esc(d.phone)+'">ফোন করুন</a> · <a target="_blank" href="https://wa.me/'+esc(String(d.phone).replace(/\D/g,''))+'">WhatsApp করুন</a></p>':'')
         +(d.package?'<p>প্যাকেজ: '+esc(d.package)+'</p>':'')
         +(d.message?'<p>'+esc(d.message)+'</p>':'')
         +'<p class="meta">'+esc(when)+'</p>'
@@ -139,18 +149,18 @@ function loadList(){
               else jobs.push(db.collection('content').doc('driver_'+ph).delete());
             }
             return Promise.all(jobs);})
-          .then(loadList).catch(function(e){setMsg('panelMsg','হয়নি: '+e.message,false)});
+          .then(loadList).catch(function(e){setMsg('panelMsg',errBn(e),false)});
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(btn){
       btn.onclick=function(){
         if(!confirm('এই আবেদনটি মুছে ফেলবেন?'))return;
         db.collection('submissions').doc(btn.getAttribute('data-del')).delete()
-          .then(loadList).catch(function(e){setMsg('panelMsg','মোছা হয়নি: '+e.message,false)});
+          .then(loadList).catch(function(e){setMsg('panelMsg','মোছা হয়নি। '+errBn(e),false)});
       };
     });
   })
-  .catch(function(e){$('list').innerHTML='<p class="meta">লোড হয়নি: '+esc(e.message)+'</p>'});
+  .catch(function(e){$('list').innerHTML='<p class="meta">লোড হয়নি। '+esc(errBn(e))+'</p>'});
 }
 </script>
 </body>

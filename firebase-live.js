@@ -1,7 +1,53 @@
 (function(){
+  // ব্রাউজারের alert ("... says") বদলে নিজের বাক্স: উপরে MADIBA TOMTOM, নিচে বার্তা ও ঠিক আছে বাটন
+  (function(){
+    var queue=[],showing=false;
+    function showNext(){
+      if(showing||!queue.length)return;
+      showing=true;
+      var msg=queue.shift();
+      var ov=document.createElement('div');
+      ov.setAttribute('role','alertdialog');
+      ov.setAttribute('aria-modal','true');
+      ov.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
+      var box=document.createElement('div');
+      box.style.cssText='background:#fff;color:#10233f;width:100%;max-width:420px;border-radius:18px;padding:22px;font-family:sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box';
+      var title=document.createElement('div');
+      title.textContent='MADIBA TOMTOM';
+      title.style.cssText='font-size:19px;font-weight:800;margin-bottom:12px';
+      var body=document.createElement('div');
+      body.textContent=msg;
+      body.style.cssText='font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word';
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent='ঠিক আছে';
+      btn.style.cssText='margin-top:20px;width:100%;border:0;border-radius:12px;padding:13px 18px;background:#f5b301;color:#10233f;font-family:sans-serif;font-size:16px;font-weight:800;cursor:pointer';
+      function close(){
+        document.removeEventListener('keydown',onKey,true);
+        ov.remove();
+        showing=false;
+        showNext();
+      }
+      function onKey(e){
+        if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();close();}
+      }
+      btn.onclick=close;
+      document.addEventListener('keydown',onKey,true);
+      box.appendChild(title);
+      box.appendChild(body);
+      box.appendChild(btn);
+      ov.appendChild(box);
+      (document.body||document.documentElement).appendChild(ov);
+      btn.focus();
+    }
+    window.alert=function(message){
+      queue.push(message==null?'':String(message));
+      showNext();
+    };
+  })();
   if(location.hash==='#admin'){ location.replace('admin.html'); return; }
   var a=document.createElement('a');
-  a.href='admin.html'; a.textContent='MADINA TOMTOM';
+  a.href='admin.html'; a.textContent='MADIBA TOMTOM';
   a.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;background:#f5b301;color:#10233f;padding:12px 20px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35)';
   document.body.appendChild(a);
 
@@ -38,6 +84,7 @@
   var cfg={apiKey:"AIzaSyCumw2K1oPk5xUJcFKcMdWodgekDZfio0M",authDomain:"madina-tomtom.firebaseapp.com",projectId:"madina-tomtom",storageBucket:"madina-tomtom.firebasestorage.app",messagingSenderId:"862017071173",appId:"1:862017071173:web:f5b7b77aeeb1f0042e1b2c"};
   function load(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;document.head.appendChild(s);}
   load('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',function(){
+    load('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',function(){
     load('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js',function(){
       try{
         if(!firebase.apps.length) firebase.initializeApp(cfg);
@@ -57,6 +104,182 @@
             alert(d.status==='approved'?'অভিনন্দন! আপনার আবেদন অনুমোদিত হয়েছে।':(d.status==='rejected'?'দুঃখিত, আপনার আবেদন বাতিল করা হয়েছে।':'আপনার আবেদন এখনো অনুমোদনের অপেক্ষায় আছে।'));
           }).catch(function(){alert('এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।')});
         };
+
+
+        /* ---------- লগইন: ইমেইল + পাসওয়ার্ড (মোবাইল নম্বর পরিচয় হিসেবে আবেদনে থাকে) ---------- */
+        var auth=null;
+        try{ auth=firebase.auth();
+          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+        }catch(e){ auth=null; }
+        var inpAuth='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px"';
+        var btnAuth='style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:800;font-size:16px;margin:6px 0"';
+        var linkAuth='style="width:100%;background:none;border:0;color:#0b2a5b;font-weight:700;font-size:15px;padding:10px;cursor:pointer"';
+        var fieldHtml=function(label,id,type,ph,ac){
+          return '<div class="field"><label for="'+id+'">'+label+'</label>'
+            +'<input id="'+id+'" type="'+type+'" '+(ph?'placeholder="'+ph+'" ':'')
+            +(ac?'autocomplete="'+ac+'" ':'')+'></div>';
+        };
+        // রেজিস্ট্রেশন ফর্মে ইমেইল + পাসওয়ার্ড + আবার পাসওয়ার্ড
+        var addRegFields=function(beforeEl,prefix){
+          if(!beforeEl||document.getElementById(prefix+'Email'))return;
+          var wrap=document.createElement('div');
+          wrap.innerHTML='<p class="sub">ইমেইল আর পাসওয়ার্ড দিয়ে পরে লগইন করবেন। পাসওয়ার্ড ভুলে গেলে ইমেইলেই বদলানোর লিংক যাবে, তাই ঠিক ইমেইল দিন।</p>'
+            +fieldHtml('ইমেইল',prefix+'Email','email','যেমন: name@gmail.com','email')
+            +fieldHtml('পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',prefix+'Pass','password','','new-password')
+            +fieldHtml('পাসওয়ার্ড আবার লিখুন',prefix+'Pass2','password','','new-password');
+          beforeEl.parentNode.insertBefore(wrap,beforeEl);
+        };
+        addRegFields(document.getElementById('submitPassengerReg'),'mtPass');
+        var drvConsentEl=document.querySelector('label.consent');
+        addRegFields(drvConsentEl,'mtDrv');
+        var emailOk=function(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);};
+        var authErrBn=function(e){
+          var c=e&&e.code?e.code:'';
+          if(c==='auth/email-already-in-use')return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন, বা পাসওয়ার্ড ভুলে গেলে নিচের বাটনে চাপ দিন।';
+          if(c==='auth/invalid-email')return 'ঠিক ইমেইল লিখুন।';
+          if(c==='auth/weak-password')return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।';
+          if(c==='auth/invalid-credential'||c==='auth/user-not-found'||c==='auth/wrong-password')
+            return 'ইমেইল বা পাসওয়ার্ড মেলেনি। আবার দেখে লিখুন। আগে কখনো পাসওয়ার্ড না বসিয়ে থাকলে নিচে “প্রথমবার পাসওয়ার্ড বসান” থেকে বসান।';
+          if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+          if(c==='auth/network-request-failed')return 'ইন্টারনেট পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করুন।';
+          return 'কাজটি হয়নি। একটু পরে আবার চেষ্টা করুন।';
+        };
+        var rememberWho=function(name,mobile){
+          try{ if(name)localStorage.setItem('mtName',name);
+               if(mobile)localStorage.setItem('mtMobile',mobile); }catch(e){}
+        };
+        var createAccount=function(name,mobile,email,pass,done){
+          if(!auth){alert('লগইন ব্যবস্থা এখন চালু হচ্ছে না। একটু পরে আবার চেষ্টা করুন।');return;}
+          auth.createUserWithEmailAndPassword(email,pass).then(function(cred){
+            rememberWho(name,mobile);
+            if(cred.user&&name)cred.user.updateProfile({displayName:name}).catch(function(){});
+            if(done)done(true);
+          }).catch(function(e){alert(authErrBn(e));if(done)done(false);});
+        };
+        // আবেদন পাঠানোর আগেই যাচাই: ভুল হলে আবেদনও যাবে না
+        document.addEventListener('click',function(ev){
+          var id=ev.target&&ev.target.id;
+          if(id!=='submitPassengerReg'&&id!=='submitDriverReg')return;
+          var isPass=id==='submitPassengerReg';
+          var prefix=isPass?'mtPass':'mtDrv';
+          var name=v(isPass?'passName':'drvName');
+          var mobile=v(isPass?'passMobile':'drvMobile').replace(/\D/g,'');
+          var email=v(prefix+'Email'),pass=v(prefix+'Pass'),pass2=v(prefix+'Pass2');
+          var problem='';
+          if(!name)problem=isPass?'আগে আপনার নাম লিখুন।':'চালকের নাম লিখুন।';
+          else if(mobile.length<10)problem='সঠিক মোবাইল নম্বর লিখুন।';
+          else if(!isPass&&!v('drvColor'))problem='গাড়ির রঙ লিখুন।';
+          else if(!isPass&&!(document.getElementById('drvConsent')||{}).checked)problem='সম্মতির ঘরে টিক দিন।';
+          else if(!emailOk(email))problem='সঠিক ইমেইল লিখুন। পাসওয়ার্ড ভুলে গেলে এই ইমেইলেই লিংক যাবে।';
+          else if(pass.length<6)problem='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।';
+          else if(pass!==pass2)problem='দুইবার লেখা পাসওয়ার্ড মেলেনি। আবার লিখুন।';
+          if(problem){ev.preventDefault();ev.stopPropagation();alert(problem);return;}
+          // পাসওয়ার্ড শুধু Firebase Auth-এ যাবে, আবেদনের তথ্যে নয়
+          createAccount(name,mobile,email,pass,null);
+        },true);
+        // লগইন কার্ড (যাত্রী ও চালক দুই জায়গাতেই, পাসওয়ার্ড ভুলে গেছেন বাটনসহ)
+        var makeLoginCard=function(prefix,title,roleLabel){
+          var sec=document.createElement('section');
+          sec.className='card';sec.id=prefix+'LoginCard';
+          sec.innerHTML='<h3 style="margin-top:0">'+title+'</h3>'
+            +'<div id="'+prefix+'LoggedIn" hidden>'
+            +'<p class="sub" id="'+prefix+'Who"></p>'
+            +'<button type="button" id="'+prefix+'Logout" '+btnAuth.replace('#1b7a3d','#c62828')+'>লগআউট করুন</button></div>'
+            +'<div id="'+prefix+'LoginForm">'
+            +'<p class="sub">ইমেইল দিয়ে ঢুকুন। মোবাইল নম্বর আপনার পরিচয় হিসেবে আবেদনে থাকে।</p>'
+            +'<label>ইমেইল</label><input id="'+prefix+'LoginEmail" type="email" autocomplete="email" '+inpAuth+'>'
+            +'<label>পাসওয়ার্ড</label><input id="'+prefix+'LoginPass" type="password" autocomplete="current-password" '+inpAuth+'>'
+            +'<button type="button" id="'+prefix+'LoginBtn" '+btnAuth+'>লগইন করুন</button>'
+            +'<button type="button" id="'+prefix+'ForgotBtn" '+linkAuth+'>পাসওয়ার্ড ভুলে গেছেন?</button>'
+            +'<div id="'+prefix+'ForgotBox" hidden>'
+            +'<label>আপনার ইমেইল</label><input id="'+prefix+'ForgotEmail" type="email" autocomplete="email" '+inpAuth+'>'
+            +'<button type="button" id="'+prefix+'ForgotSend" '+btnAuth+'>পাসওয়ার্ড বদলানোর লিংক পাঠান</button></div>'
+            +'<button type="button" id="'+prefix+'FirstBtn" '+linkAuth+'>প্রথমবার পাসওয়ার্ড বসান</button>'
+            +'<div id="'+prefix+'FirstBox" hidden>'
+            +'<p class="sub">আগে আবেদন করে থাকলে এখানে ইমেইল আর নতুন পাসওয়ার্ড বসান। পাসওয়ার্ড বসালেই অনুমোদন হয়ে যায় না — অনুমোদন অ্যাডমিনই দেবেন।</p>'
+            +'<label>আপনার নাম</label><input id="'+prefix+'FirstName" '+inpAuth+'>'
+            +'<label>মোবাইল নম্বর</label><input id="'+prefix+'FirstMobile" type="tel" '+inpAuth+'>'
+            +'<label>ইমেইল</label><input id="'+prefix+'FirstEmail" type="email" autocomplete="email" '+inpAuth+'>'
+            +'<label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="'+prefix+'FirstPass" type="password" autocomplete="new-password" '+inpAuth+'>'
+            +'<label>পাসওয়ার্ড আবার লিখুন</label><input id="'+prefix+'FirstPass2" type="password" autocomplete="new-password" '+inpAuth+'>'
+            +'<button type="button" id="'+prefix+'FirstSend" '+btnAuth+'>পাসওয়ার্ড বসান</button></div>'
+            +'</div>';
+          var q=function(suffix){return sec.querySelector('#'+prefix+suffix);};
+          q('ForgotBtn').onclick=function(){
+            var box=q('ForgotBox');box.hidden=!box.hidden;
+            if(!box.hidden&&!q('ForgotEmail').value)q('ForgotEmail').value=q('LoginEmail').value;
+          };
+          q('ForgotSend').onclick=function(){
+            var email=q('ForgotEmail').value.trim();
+            if(!emailOk(email)){alert('ঠিক ইমেইল লিখুন।');return;}
+            if(!auth){alert('লগইন ব্যবস্থা এখন চালু হচ্ছে না। একটু পরে আবার চেষ্টা করুন।');return;}
+            var sentMsg='আপনার ইমেইলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে। ইনবক্স/স্প্যাম দেখুন।';
+            auth.sendPasswordResetEmail(email).then(function(){alert(sentMsg);})
+              .catch(function(e){
+                // অ্যাকাউন্ট আছে কি না জানানো হবে না
+                if(e&&e.code==='auth/user-not-found')alert(sentMsg);
+                else alert(authErrBn(e));
+              });
+          };
+          q('FirstBtn').onclick=function(){
+            var box=q('FirstBox');box.hidden=!box.hidden;
+            if(!box.hidden&&!q('FirstEmail').value)q('FirstEmail').value=q('LoginEmail').value;
+          };
+          q('FirstSend').onclick=function(){
+            var name=q('FirstName').value.trim();
+            var mobile=q('FirstMobile').value.replace(/\D/g,'');
+            var email=q('FirstEmail').value.trim();
+            var pass=q('FirstPass').value,pass2=q('FirstPass2').value;
+            if(!name){alert('আপনার নাম লিখুন।');return;}
+            if(mobile.length<10){alert('সঠিক মোবাইল নম্বর লিখুন।');return;}
+            if(!emailOk(email)){alert('ঠিক ইমেইল লিখুন।');return;}
+            if(pass.length<6){alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।');return;}
+            if(pass!==pass2){alert('দুইবার লেখা পাসওয়ার্ড মেলেনি। আবার লিখুন।');return;}
+            createAccount(name,mobile,email,pass,function(ok){
+              if(!ok)return;
+              save('প্রথমবার পাসওয়ার্ড বসানো ('+roleLabel+')',name,mobile,'ইমেইল: '+email);
+              alert('পাসওয়ার্ড বসানো হয়েছে। এখন ইমেইল আর পাসওয়ার্ড দিয়ে লগইন করতে পারবেন। অনুমোদনের বিষয়টি অ্যাডমিন দেখবেন।');
+            });
+          };
+          q('LoginBtn').onclick=function(){
+            var email=q('LoginEmail').value.trim(),pass=q('LoginPass').value;
+            if(!emailOk(email)){alert('ঠিক ইমেইল লিখুন।');return;}
+            if(!pass){alert('পাসওয়ার্ড লিখুন।');return;}
+            if(!auth){alert('লগইন ব্যবস্থা এখন চালু হচ্ছে না। একটু পরে আবার চেষ্টা করুন।');return;}
+            auth.signInWithEmailAndPassword(email,pass).then(function(){
+              alert('লগইন হয়েছে।');
+            }).catch(function(e){
+              alert(authErrBn(e));
+              if(e&&(e.code==='auth/user-not-found'||e.code==='auth/invalid-credential')){
+                q('FirstBox').hidden=false;
+                if(!q('FirstEmail').value)q('FirstEmail').value=email;
+              }
+            });
+          };
+          q('Logout').onclick=function(){if(auth)auth.signOut();};
+          return sec;
+        };
+        var passPanel=document.getElementById('passengerPanel');
+        var passReg=document.getElementById('passReg');
+        if(passPanel&&passReg)passPanel.insertBefore(makeLoginCard('mtPass','যাত্রী লগইন','যাত্রী'),passReg);
+        var drvPanel=document.getElementById('driverPanel');
+        if(drvPanel)drvPanel.insertBefore(makeLoginCard('mtDrv','চালক লগইন','চালক'),drvPanel.firstChild);
+        if(auth)auth.onAuthStateChanged(function(user){
+          ['mtPass','mtDrv'].forEach(function(prefix){
+            var form=document.getElementById(prefix+'LoginForm');
+            var logged=document.getElementById(prefix+'LoggedIn');
+            var who=document.getElementById(prefix+'Who');
+            if(!form||!logged)return;
+            form.hidden=!!user;logged.hidden=!user;
+            if(user&&who){
+              var nm=user.displayName||'';var mob='';
+              try{nm=nm||localStorage.getItem('mtName')||'';
+                  mob=localStorage.getItem('mtMobile')||'';}catch(e){}
+              who.textContent='লগইন করেছেন'+(nm?': '+nm:'')
+                +(mob?' · মোবাইল: '+mob:'')+' · ইমেইল: '+(user.email||'');
+            }
+          });
+        });
 
         var esc2=function(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
         var modal=function(title,bodyHtml){
@@ -81,8 +304,8 @@
               h+='<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
                 +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
                 +'<p style="margin:6px 0">'+esc2(d.message)+'</p>'
-                +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">কল করুন</a>'
-                +'<a target="_blank" href="https://wa.me/'+ph+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp</a></div>';
+                +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">ফোন করুন</a>'
+                +'<a target="_blank" href="https://wa.me/'+ph+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp করুন</a></div>';
             });
             ov.querySelector('#mtBody').innerHTML=h||'<p>এখনো কোনো অনুমোদিত চালক নেই।</p>';
           }).catch(function(){ov.querySelector('#mtBody').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
@@ -153,12 +376,12 @@
             if(!g('pmName')||!g('pmMobile')){alert('নাম আর মোবাইল নম্বর লিখুন।');return}
             sendForm(ov,'প্রিমিয়াম চালক আবেদন',g('pmName'),g('pmMobile'),
               'স্ট্যান্ড: '+g('pmStand')+' | প্যাকেজ: '+g('pmPack'),
-              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন/WhatsApp করে নিশ্চিত করবে। প্রথম মাস ফ্রি, তারপর বিকাশে টাকা দিলেই প্রিমিয়াম চালু হবে।</p>');
+              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন বা WhatsApp-এ নিশ্চিত করবে। প্রথম মাস ফ্রি, তারপর বিকাশে টাকা দিলেই প্রিমিয়াম চালু হবে।</p>');
           };
         };
         var openAd=function(){
           var ov=modal('বিজ্ঞাপন দিন',
-            '<p>আপনার দোকান/প্রতিষ্ঠানের বিজ্ঞাপন মাদিনা টমটম ওয়েবসাইট ও অ্যাপে দেখান।</p>'
+            '<p>আপনার দোকান/প্রতিষ্ঠানের বিজ্ঞাপন মাদিবা টমটম ওয়েবসাইট ও অ্যাপে দেখান।</p>'
             +'<p>💰 <strong>একদিন ৳১০০ · এক সপ্তাহ ৳৫০০</strong></p>'
             +'<label>প্রতিষ্ঠানের নাম</label><input id="adName" '+inpS+'>'
             +'<label>মোবাইল নম্বর</label><input id="adMobile" type="tel" '+inpS+'>'
@@ -170,7 +393,7 @@
             if(!g('adName')||!g('adMobile')){alert('প্রতিষ্ঠানের নাম আর মোবাইল নম্বর লিখুন।');return}
             sendForm(ov,'বিজ্ঞাপন আবেদন',g('adName'),g('adMobile'),
               'উপজেলা: '+g('adUpazila')+' | বিজ্ঞাপন: '+g('adWhat'),
-              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন/WhatsApp করে বিস্তারিত জানাবে। নিশ্চিত হওয়ার পর বিকাশে টাকা দিলেই বিজ্ঞাপন চালু হবে।</p>');
+              '<p style="font-size:17px"><strong>আবেদন পাঠানো হয়েছে।</strong></p><p>অ্যাডমিন ফোন বা WhatsApp-এ বিস্তারিত জানাবে। নিশ্চিত হওয়ার পর বিকাশে টাকা দিলেই বিজ্ঞাপন চালু হবে।</p>');
           };
         };
 
@@ -180,8 +403,8 @@
           return '<div style="border:1px solid #e6ebf5;border-radius:14px;padding:14px;margin:10px 0">'
             +'<strong style="font-size:17px">'+esc2(d.name)+'</strong>'
             +'<p style="margin:6px 0">'+esc2(d.message)+'</p>'
-            +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">কল করুন</a>'
-            +'<a target="_blank" href="https://wa.me/'+wa+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp</a></div>';
+            +'<a href="tel:'+esc2(d.phone)+'" style="display:inline-block;background:#1b7a3d;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px">ফোন করুন</a>'
+            +'<a target="_blank" href="https://wa.me/'+wa+'" style="display:inline-block;background:#eef2fa;color:#10233f;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700">WhatsApp করুন</a></div>';
         };
         var openDriverFinder=function(){
           var opts='<option value="">সব স্ট্যান্ড</option>'+standNames().map(function(n){
@@ -210,26 +433,22 @@
           }).catch(function(){ov.querySelector('#dfList').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
         };
         var openFareList=function(){
-          var bands=[['খুব কাছের যাত্রা','০–১ কিমি',50],['কাছের যাত্রা','১–২ কিমি',100],
-            ['মাঝারি যাত্রা','২–৩ কিমি',150],['একটু দূরের যাত্রা','৩–৫ কিমি',200],['দূরের যাত্রা','৫ কিমির বেশি',300]];
-          // ওয়েবসাইটে বসানো ১০টি বিশেষ রুটের ভাড়া (index.html-এর fares তথ্য থেকে)
-          var routes=[['হাজীগঞ্জ','গঙ্গাজল',50,400],['ইউপি বাজার','কালীগঞ্জ',10,50],
-            ['সোনাসার স্টেশন','কালীগঞ্জ',20,200],['হাজীগঞ্জ','কালীগঞ্জ',20,200],
-            ['আটগ্রাম','ইউপি বাজার',30,300],['রতনগঞ্জ','আটগ্রাম স্টেশন',20,300],
-            ['চৌধুরী','আটগ্রাম স্টেশন',15,150],['চৌধুরী','সোনাসার স্টেশন',30,300],
-            ['বাবুর','সোনাসার স্টেশন',25,250],['বাবুর','হাজীগঞ্জ',35,400]];
+          // বিশেষ রুটের ঠিক করা রিজার্ভ ভাড়া
+          var routes=[['হাজীগঞ্জ','গঙ্গাজল',400],['ইউপি বাজার','কালীগঞ্জ',50],
+            ['হাজীগঞ্জ','কালীগঞ্জ',200],['আটগ্রাম','ইউপি বাজার',300],
+            ['রতনগঞ্জ','আটগ্রাম স্টেশন',300],['চৌধুরী','আটগ্রাম স্টেশন',150],
+            ['চৌধুরী','সোনাসার',300],['বাবুর','সোনাসার',250],
+            ['বাবুর','হাজীগঞ্জ',400],['চেংগের','কালীগঞ্জ',150],
+            ['চেংগের','সোনাসার',50],['সোনাসার','কালীগঞ্জ',150]];
           var bn=function(n){return String(n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]})};
           var row=function(search,html){
             return '<div class="mtFareRow" data-search="'+esc2(search)+'" style="border:1px solid #e6ebf5;border-radius:14px;padding:12px 14px;margin:8px 0">'+html+'</div>';
           };
           var h='<input id="flSearch" placeholder="রুট বা স্ট্যান্ড খুঁজুন, যেমন: কালীগঞ্জ" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px">'
-            +'<strong style="font-size:17px">দূরত্ব অনুযায়ী রিজার্ভ ভাড়া</strong>';
-          bands.forEach(function(b){
-            h+=row(b[0]+' '+b[1],'<strong>'+b[0]+'</strong> ('+b[1]+')<br>রিজার্ভ ভাড়া: <strong>৳'+bn(b[2])+'</strong>');
-          });
-          h+='<strong style="font-size:17px;display:block;margin-top:16px">বিশেষ রুটের ভাড়া</strong>';
+            +'<p style="margin:0 0 12px;line-height:1.6">সব ভাড়াই <strong>পুরো গাড়ি রিজার্ভের</strong>। বিশেষ রুটে নিচের ঠিক করা ভাড়া। অন্য সব রুটে <strong>আনুমানিক রিজার্ভ ভাড়া</strong>: সড়ক দূরত্বের প্রতি কিমি ৳২৯, কাছের ৳১০-এ মিলিয়ে, সর্বনিম্ন ৳৫০।</p>'
+            +'<strong style="font-size:17px">বিশেষ রুটের রিজার্ভ ভাড়া</strong>';
           routes.forEach(function(r){
-            h+=row(r[0]+' '+r[1],'<strong>'+r[0]+' – '+r[1]+'</strong><br>জনপ্রতি: <strong>৳'+bn(r[2])+'</strong> · রিজার্ভ: <strong>৳'+bn(r[3])+'</strong>');
+            h+=row(r[0]+' '+r[1],'<strong>'+r[0]+' – '+r[1]+'</strong><br>রিজার্ভ ভাড়া: <strong>৳'+bn(r[2])+'</strong>');
           });
           h+='<p id="flEmpty" style="display:none">এই নামে কোনো রুট পাওয়া যায়নি।</p>';
           var ov=modal('ভাড়ার তালিকা',h);
@@ -266,11 +485,11 @@
           '<div style="flex:1;background:#fff8e1;border:2px solid #f5b301;border-radius:16px;padding:16px;text-align:center">'
           +'<div style="font-size:19px;font-weight:900;color:#10233f">⭐ প্রিমিয়াম চালক</div>'
           +'<p style="margin:8px 0;font-size:15px;color:#10233f">মাসে <strong>৳২০০ থেকে</strong><br>প্রথম মাস ফ্রি</p>'
-          +'<button id="mtPremiumCard" style="width:100%;background:#f5b301;color:#10233f;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>'
+          +'<button id="mtPremiumCard" style="width:100%;background:#f5b301;color:#10233f;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন পাঠান</button></div>'
           +'<div style="flex:1;background:#f3e5f5;border:2px solid #6a1b9a;border-radius:16px;padding:16px;text-align:center">'
           +'<div style="font-size:19px;font-weight:900;color:#10233f">📢 বিজ্ঞাপন দিন</div>'
           +'<p style="margin:8px 0;font-size:15px;color:#10233f">একদিন <strong>৳১০০</strong> · সপ্তাহে <strong>৳৫০০</strong><br>আপনার দোকানের প্রচার</p>'
-          +'<button id="mtAdCard" style="width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>';
+          +'<button id="mtAdCard" style="width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন পাঠান</button></div>';
         var mainEl=document.querySelector('main.stage')||document.querySelector('main');
         if(mainEl&&mainEl.parentNode) mainEl.parentNode.insertBefore(incomeSec,mainEl);
         else document.body.insertBefore(incomeSec,document.body.firstChild);
@@ -306,17 +525,18 @@
           ffSec.querySelector('#mtDriverFinderCard').onclick=openDriverFinder;
           ffSec.querySelector('#mtFareListCard').onclick=openFareList;
         }
-        var so=document.getElementById('sendOtp');
-        if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:''));});
+        var so=document.getElementById('submitPassengerReg');
+        if(so) so.addEventListener('click',function(){save('যাত্রী রেজিস্ট্রেশন',v('passName'),v('passMobile'),'স্ট্যান্ড: '+(document.getElementById('passUnion')?document.getElementById('passUnion').selectedOptions[0].text:'')+' | ইমেইল: '+v('mtPassEmail'));});
         var drv=document.getElementById('submitDriverReg');
         if(drv) drv.addEventListener('click',function(){
           var stand=document.getElementById('drvStand');
           var msg='স্ট্যান্ড: '+(stand&&stand.selectedOptions[0]?stand.selectedOptions[0].text:'')
             +' | গাড়ি: '+v('drvVehicle')+' | রঙ: '+v('drvColor')+' | আসন: '+v('drvSeats')
-            +' | পরিচয়পত্র: '+v('drvNid')+' | লাইসেন্স: '+v('drvLicense');
+            +' | পরিচয়পত্র: '+v('drvNid')+' | লাইসেন্স: '+v('drvLicense')+' | ইমেইল: '+v('mtDrvEmail');
           save('চালক রেজিস্ট্রেশন',v('drvName'),v('drvMobile'),msg);
         });
       }catch(e){}
+    });
     });
   });
 })();
