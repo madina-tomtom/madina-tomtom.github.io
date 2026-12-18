@@ -149,14 +149,16 @@ function loadList(){
         +(d.package?'<p>প্যাকেজ: '+esc(d.package)+'</p>':'')
         +(d.message?'<p>'+esc(d.message)+'</p>':'')
         +'<p class="meta">'+esc(when)+'</p>'
-        +'<div class="row" style="justify-content:flex-start"><button class="approve small" data-status="approved" data-id="'+doc.id+'">অনুমোদন করুন</button>'
-        +'<button class="reject small" data-status="rejected" data-id="'+doc.id+'">বাতিল করুন</button>'
+        +'<div class="row" style="justify-content:flex-start"><button class="approve small" data-status="approved" data-phone="'+esc(d.phone||'')+'" data-type="'+esc(d.type||'')+'" data-id="'+doc.id+'">অনুমোদন করুন</button>'
+        +'<button class="reject small" data-status="rejected" data-phone="'+esc(d.phone||'')+'" data-type="'+esc(d.type||'')+'" data-id="'+doc.id+'">বাতিল করুন</button>'
         +'<button class="danger small" data-del="'+doc.id+'">মুছে ফেলুন</button></div></div>';
     });
     $('list').innerHTML=html;
     Array.prototype.forEach.call(document.querySelectorAll('[data-status]'),function(btn){
       btn.onclick=function(){
-        db.collection('submissions').doc(btn.getAttribute('data-id')).update({status:btn.getAttribute('data-status')})
+        var st=btn.getAttribute('data-status'),ph=String(btn.getAttribute('data-phone')||'').replace(/\D/g,'');
+        db.collection('submissions').doc(btn.getAttribute('data-id')).update({status:st})
+          .then(function(){if(ph)return db.collection('content').doc('status_'+ph).set({status:st,type:btn.getAttribute('data-type')||''});})
           .then(loadList).catch(function(e){setMsg('panelMsg','হয়নি: '+e.message,false)});
       };
     });
