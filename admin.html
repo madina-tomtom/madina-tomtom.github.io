@@ -41,7 +41,6 @@ a{color:#0b2a5b;font-weight:700}
     <input id="pass" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password">
     <div class="row" style="justify-content:flex-start">
       <button id="loginBtn">লগইন করুন</button>
-      <button id="createBtn" class="gold">প্রথমবার অ্যাডমিন অ্যাকাউন্ট তৈরি</button>
       <button id="resetBtn" class="ghost">পাসওয়ার্ড ভুলে গেছেন?</button>
     </div>
     <div class="msg" id="loginMsg"></div>
@@ -116,14 +115,6 @@ function setMsg(id,text,ok){var e=$(id);e.textContent=text;e.className='msg '+(o
 $('loginBtn').onclick=function(){
   auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value)
     .catch(function(e){setMsg('loginMsg','লগইন হয়নি: '+e.message,false)});
-};
-$('createBtn').onclick=function(){
-  var email=$('email').value.trim();
-  if(email.toLowerCase()!==ADMIN_EMAIL){setMsg('loginMsg','শুধু অ্যাডমিন ইমেইল দিয়ে অ্যাকাউন্ট তৈরি করা যাবে।',false);return}
-  if($('pass').value.length<6){setMsg('loginMsg','পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।',false);return}
-  auth.createUserWithEmailAndPassword(email,$('pass').value)
-    .then(function(){setMsg('loginMsg','অ্যাকাউন্ট তৈরি হয়েছে।',true)})
-    .catch(function(e){setMsg('loginMsg','হয়নি: '+e.message,false)});
 };
 $('resetBtn').onclick=function(){
   var email=$('email').value.trim()||ADMIN_EMAIL;
