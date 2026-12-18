@@ -106,7 +106,7 @@
         var openAd=function(){
           var ov=modal('বিজ্ঞাপন দিন',
             '<p>আপনার দোকান/প্রতিষ্ঠানের বিজ্ঞাপন মাদিনা টমটম ওয়েবসাইট ও অ্যাপে দেখান।</p>'
-            +'<p>💰 <strong>উপজেলা প্রতি মাসে ৳২,০০০ থেকে</strong></p>'
+            +'<p>💰 <strong>একদিন ৳১০০ · এক সপ্তাহ ৳৫০০</strong></p>'
             +'<label>প্রতিষ্ঠানের নাম</label><input id="adName" '+inpS+'>'
             +'<label>মোবাইল নম্বর</label><input id="adMobile" type="tel" '+inpS+'>'
             +'<label>উপজেলা</label><input id="adUpazila" '+inpS+' placeholder="যেমন: জকিগঞ্জ">'
@@ -146,7 +146,7 @@
           +'<button id="mtPremiumCard" style="width:100%;background:#f5b301;color:#10233f;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>'
           +'<div style="flex:1;background:#f3e5f5;border:2px solid #6a1b9a;border-radius:16px;padding:16px;text-align:center">'
           +'<div style="font-size:19px;font-weight:900;color:#10233f">📢 বিজ্ঞাপন দিন</div>'
-          +'<p style="margin:8px 0;font-size:15px;color:#10233f">মাসে <strong>৳২,০০০ থেকে</strong><br>আপনার দোকানের প্রচার</p>'
+          +'<p style="margin:8px 0;font-size:15px;color:#10233f">একদিন <strong>৳১০০</strong> · সপ্তাহে <strong>৳৫০০</strong><br>আপনার দোকানের প্রচার</p>'
           +'<button id="mtAdCard" style="width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px">আবেদন করুন</button></div>';
         var mainEl=document.querySelector('main.stage')||document.querySelector('main');
         if(mainEl&&mainEl.parentNode) mainEl.parentNode.insertBefore(incomeSec,mainEl);
