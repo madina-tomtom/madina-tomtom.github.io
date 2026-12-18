@@ -56,18 +56,40 @@
             ov.querySelector('#mtBody').innerHTML=h||'<p>এখনো কোনো অনুমোদিত চালক নেই।</p>';
           }).catch(function(){ov.querySelector('#mtBody').innerHTML='<p>এখন দেখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।</p>'});
         };
+        var FALLBACK_STANDS=["শাহগলী বাজার","ঘাটের বাজার","লক্ষিবাজার","রাধার বাজার","রঘুরাশি বাজার","মাদ্রাসা বাজার","মাছুম বাজার","মইয়াখালী বাজার","ভিঙ্গের বাজার","বীরশ্রী ইউনিয়ন বাজার","টুকের বাজার","বরইতল পয়েন্ট","আটগ্রাম স্টেশন বাজার","আটগ্রাম বাজার","বৈরাগী বাজার","চৌধুরী বাজার","রতনগঞ্জ বাজার","আটগ্রাম বাস স্টেশন","গোটারগ্রাম পয়েন্ট","দরগাবাহারপুর","নানদিশ্রি","ভুইয়ার বাজার","ঈদগাহ বাজার","লেংড়ার দোকান","বাবুর বাজার","থানাবাজার","পল্লীশ্রী বাজার","ঘেচুয়া টম টম ষ্টেশন","বিলপার রাস্তার মুখ","ইলাবাজ","ইলাবাজ টম টম ষ্টেসন","বিলোপার ব্রিজ","শষ্যকুড়ি","খারিজা","টিলারগ্রাম","গন্ডারগড়","মির্জারচক","কামালগঞ্জ বাজার","গঙ্গাজল বাজার","সোনাসার বাজার","শরীফগঞ্জ বাজার","বারঠাকুরী বাজার","নয়াবাজার","উত্তর কুল","চুকের বাজার","বারোঠাকুরি","আমলশিদ","গণিপুর শাহী ঈদগাহ্","কদুর বাজার","হযরত শীতলং শাহ এর মাযার","বরজানের সেতু","কাজীরপাড়া","পুকরা","হাসিতলা","দৌলতপুর","গর্দিশপুর","ইউপি বাজার","মুন্সিবাজার","হাজীগঞ্জ বাজার","চেংগের বাজার","কলাকুটা","চেকপোস্ট বাজার","হানিগ্রাম ব্রিজ","লক্ষীরায়েরচক","ছালেহপুর","নগরকান্দি","হাতিঢহর","শাহজালালপুর","কালীগঞ্জ বাজার","ভাবনের সড়ক","মরিচা যাত্রী চাউনি","মাতারগ্রাম","রসুলপুর","সুরানন্দপুর","কসকনকপুর গাজীরমোকাম","মৌলভীচক গাড়ি স্টেশন","আইয়র","নুরপুর","উয়াশার","জিয়াপুর"];
+        var standNames=function(){
+          // পেজের ভাড়া-হিসাবের স্ট্যান্ড তালিকা থেকেই নেওয়া, যাতে দুই জায়গায় একই নাম থাকে
+          var ids=['fromStand','toStand','drvStand','passUnion'];
+          for(var i=0;i<ids.length;i++){
+            var sel=document.getElementById(ids[i]);
+            if(sel&&sel.options&&sel.options.length>1){
+              var seen={},out=[];
+              for(var j=0;j<sel.options.length;j++){
+                var t=(sel.options[j].textContent||'').trim();
+                if(t&&!seen[t]){seen[t]=1;out.push(t)}
+              }
+              if(out.length>1)return out;
+            }
+          }
+          return FALLBACK_STANDS;
+        };
         var openBooking=function(){
           var inp='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px"';
+          var selInp='style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd6ea;border-radius:12px;margin:6px 0 12px;font-size:16px;background:#fff;color:#10233f"';
+          var opts='<option value="">স্ট্যান্ড বাছুন</option>'+standNames().map(function(n){
+            return '<option value="'+esc2(n)+'">'+esc2(n)+'</option>';
+          }).join('');
           var ov=modal('রাইড বুকিং',
             '<label>আপনার নাম</label><input id="rbName" '+inp+'>'
             +'<label>মোবাইল নম্বর</label><input id="rbMobile" type="tel" '+inp+'>'
-            +'<label>কোথা থেকে</label><input id="rbFrom" '+inp+'>'
-            +'<label>কোথায় যাবেন</label><input id="rbTo" '+inp+'>'
+            +'<label>কোথা থেকে</label><select id="rbFrom" '+selInp+'>'+opts+'</select>'
+            +'<label>কোথায় যাবেন</label><select id="rbTo" '+selInp+'>'+opts+'</select>'
             +'<label>কখন (তারিখ ও সময়)</label><input id="rbWhen" '+inp+' placeholder="যেমন: আজ বিকাল ৫টা">'
             +'<button id="rbSend" style="width:100%;background:#1b7a3d;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px">বুকিং পাঠান</button>');
           ov.querySelector('#rbSend').onclick=function(){
             var g=function(id){return ov.querySelector('#'+id).value.trim()};
-            if(!g('rbName')||!g('rbMobile')||!g('rbFrom')||!g('rbTo')){alert('নাম, মোবাইল, কোথা থেকে আর কোথায় যাবেন — এগুলো লিখুন।');return}
+            if(!g('rbName')||!g('rbMobile')){alert('নাম আর মোবাইল নম্বর লিখুন।');return}
+            if(!g('rbFrom')||!g('rbTo')){alert('কোথা থেকে আর কোথায় যাবেন — স্ট্যান্ড বাছুন।');return}
             db.collection('submissions').add({type:'রাইড বুকিং',name:g('rbName'),phone:g('rbMobile'),
               message:'কোথা থেকে: '+g('rbFrom')+' | কোথায়: '+g('rbTo')+' | কখন: '+g('rbWhen'),
               createdAt:firebase.firestore.FieldValue.serverTimestamp()})
